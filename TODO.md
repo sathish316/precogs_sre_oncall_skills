@@ -1,0 +1,18 @@
+- [ ] Metric analyzer skill
+    - [ ] Relevant queries skill test
+    - [ ] PromQL generation skill test
+    - [ ] Use as a subskill
+- [ ] Query analyzer skill
+    - [ ] LogQL generation skill test
+    - [ ] Splunk generation skill test
+    - [ ] Use as a subskill
+- [ ] Oncall companion skill
+    - [ ] Problem understanding
+    - [ ] invoke metrics analyzer
+    - [ ] invoke log analyzer
+    - [ ] summarize and reasoning
+- [ ] README
+    - [ ] Prerequisites
+    - [ ] Config
+    - [ ] Skill installation
+    - [ ] Skill usage
