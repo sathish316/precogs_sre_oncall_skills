@@ -1,21 +1,92 @@
 # Maverick AgentSkills Examples
 
-This is a companion repo for Maverick Text2SQL Query engine with usage examples in MCP hosts, AI Agents, AgentSkills etc.
+## Overview
 
-## Maverick as MCP server
+This is a companion repo for [Maverick Text2SQL Engine](https://github.com/sathish316/maverick_query_engine) with usage examples for [MCP server](https://modelcontextprotocol.io/docs/getting-started/intro) or [AgentSkills](https://agentskills.io/home)
 
-### Maverick as MCP server in Cursor
+## What is AgentSkills
 
-### Maverick as MCP server in ClaudeCode
+AgentSkills is a portable standard for AI Agent skills released by Anthropic for packaging Skills as a combination of Prompt, Resources, Scripts - https://agentskills.io/home. It is supported by Claude Code, Codex CLI, Cursor etc.
 
-## Maverick as AgentSkills
+For more details on AgentSkills, refer to Anthropic's blog announcement - https://www.anthropic.com/engineering/equipping-agents-for-the-real-world-with-agent-skills
 
-### Maverick as AgentSkills in ClaudeCode
+## Architecture
 
-### Maverick as AgentSkills in Codex
+<img src="maverick_agentskills_architecture.drawio.png" alt="Maverick AgentSkills Architecture">
 
-## Maverick as Code-first Agent
+## MCP Usage Examples
 
-### Maverick as Code-first Agent in PydanticAI/OpusAgents
+Follow the steps in Maverick Query Engine README to install and setup the MCP server.
 
+### Using Maverick MCP from Cursor
 
+Add the following to mcp.json of Cursor
+
+```json
+{
+    "mcpServers": {
+        "maverick": {
+            "command": "uv",
+            "args": [
+                "run",
+                "--directory",
+                "/path/to/maverick_query_engine",
+                "python",
+                "-m",
+                "maverick_mcp_server.server"
+            ],
+            "env": {
+                "PYTHONPATH": "/path/to/maverick_query_engine"
+            }
+        }
+    }
+}
+```
+
+### Using Maverick MCP from Claude Code
+
+Add the following to .mcp.json of Claude Code
+
+```json
+{
+    "mcpServers": {
+        "maverick": {
+            "command": "uv",
+            "args": [
+                "run",
+                "--directory",
+                "/path/to/maverick_query_engine",
+                "python",
+                "-m",
+                "maverick_mcp_server.server"
+            ],
+            "env": {
+                "PYTHONPATH": "/path/to/maverick_query_engine"
+            }
+        }
+    }
+}
+```
+
+### Queries using Maverick Text2SQL MCP
+
+1. Find metric names related to the following issue - BeerService Get API is unresponsive with Redis connection errors
+2. Generate a PromQL query to get HTTP 5xx one min rate for BeerService List API
+3. Generate a LogQL query to check for database connection errors
+4. Generate a Splunk query to check for database connection errors
+5. Generate a MySQL query to find Top 10 most sold items from last week's orders
+6. Generate a Neo4j Cypher query to find co-actors of Tom Hanks's co-actors in movies database
+
+## AgentSkills Usage Examples
+
+### Using Maverick AgentSkills from ClaudeCode
+
+### Using Maverick AgentSkills from Codex
+
+## Eval suite
+
+Maverick AgentSkills examples contains comprehensive Evals for comparing the effectiveness of Maverick Text2SQL Engine for different real-world usecases. More details on the Eval suite will be added soon.
+
+## Links
+* Discord channel - #TOLINK
+* Using Maverick from Code-first Agent frameworks - #TOLINK
