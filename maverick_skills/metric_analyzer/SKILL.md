@@ -92,39 +92,13 @@ uv run orchestrate.py search-metrics \
 ]
 ```
 
-### Command: `generate-promql`
+### Command: `generate-and-query-metrics`
 
-Generate PromQL queries for known metrics:
-
-```bash
-cd ./script
-uv run orchestrate.py generate-promql \
-    --metrics '["http_requests_total","db_connections"]' \
-    --namespace "default:beer-service"
-```
-
-Or with comma-separated metrics:
-```bash
-uv run orchestrate.py generate-promql \
-    --metrics "http_requests_total,db_connections" \
-    --namespace "default:beer-service"
-```
-
-**Output**: JSON object mapping metrics to PromQL queries
-```json
-{
-  "http_requests_total": "rate(http_requests_total[5m])",
-  "db_connections": "hikaricp_connections_active"
-}
-```
-
-### Command: `query-metrics`
-
-Query metrics from Prometheus and save to CSV files:
+Generate PromQL queries and query metrics from Prometheus, save to CSV files:
 
 ```bash
 cd ./script
-uv run orchestrate.py query-metrics \
+uv run orchestrate.py generate-and-query-metrics \
     --metrics '["http_requests_total"]' \
     --namespace "default:beer-service" \
     --time-range "1h" \

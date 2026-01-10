@@ -16,8 +16,7 @@ from typing_extensions import Annotated
 
 # Import core functions from other modules
 from search_metrics import search_metrics
-from generate_promql import generate_promql
-from query_metrics import query_metrics as query_metrics_impl
+from query_metrics import generate_and_query_metrics
 from mcp_helper import MCPClient
 from pandas_anomaly import load_timeseries_csv, analyze_metric, format_output, save_output, merge_with_existing
 
@@ -88,7 +87,7 @@ async def orchestrate(problem_description: str, namespace: str, semantic_query: 
         print(f"Step 2: Querying metrics from Prometheus", file=sys.stderr)
         print(f"{'='*60}", file=sys.stderr)
 
-        query_results = await query_metrics_impl(
+        query_results = await generate_and_query_metrics(
             metrics, namespace, time_range, metrics_dir,
             mcp_client=mcp_client
         )
@@ -182,7 +181,7 @@ def run_orchestrate(
 
 
 @app.command(name="search-metrics")
-def search_metrics(
+def search_metrics_cmd(
     query: Annotated[str, typer.Option("--query", "-q", help="Semantic search query")],
     namespace: Annotated[str, typer.Option("--namespace", "-n", help="Prometheus namespace")],
     limit: Annotated[int, typer.Option("--limit", "-l", help="Max metrics to return")] = 10,
@@ -204,61 +203,15 @@ def search_metrics(
         raise typer.Exit(1)
 
 
-@app.command(name="generate-promql")
-def generate_promql(
-    metrics: Annotated[str, typer.Option("--metrics", "-m", help="JSON array or comma-separated metric names")],
-    namespace: Annotated[str, typer.Option("--namespace", "-n", help="Prometheus namespace")],
-    query: Annotated[Optional[str], typer.Option("--query", "-q", help="Natural language query for context")] = None,
-    aggregation: Annotated[Optional[str], typer.Option("--aggregation", "-a", help="Aggregation function")] = None,
-    time_window: Annotated[Optional[str], typer.Option("--time-window", "-w", help="Time window for rate/increase")] = None,
-    labels: Annotated[Optional[str], typer.Option("--labels", "-l", help="Label filters as JSON")] = None,
-):
-    """Generate PromQL queries for metrics using Maverick MCP"""
-    # Parse metrics
-    try:
-        metrics_list = json.loads(metrics)
-    except json.JSONDecodeError:
-        metrics_list = [m.strip() for m in metrics.split(',') if m.strip()]
-
-    # Parse labels
-    labels_dict = None
-    if labels:
-        try:
-            labels_dict = json.loads(labels)
-        except json.JSONDecodeError as e:
-            print(f"ERROR: Invalid JSON in --labels: {e}", file=sys.stderr)
-            raise typer.Exit(1)
-
-    async def _generate():
-        client = MCPClient()
-        await client.init()
-        try:
-            promql_queries = await generate_promql(
-                metrics_list, namespace,
-                query=query, aggregation=aggregation,
-                time_window=time_window, labels=labels_dict,
-                mcp_client=client
-            )
-            print(json.dumps(promql_queries, indent=2))
-        finally:
-            await client.close()
-
-    try:
-        asyncio.run(_generate())
-    except Exception as e:
-        print(f"ERROR: {e}", file=sys.stderr)
-        raise typer.Exit(1)
-
-
-@app.command(name="query-metrics")
-def query_metrics(
+@app.command(name="generate-and-query-metrics")
+def generate_and_query_metrics_cmd(
     metrics: Annotated[str, typer.Option("--metrics", "-m", help="JSON array of metric names")],
     namespace: Annotated[str, typer.Option("--namespace", "-n", help="Prometheus namespace")],
     output_dir: Annotated[Path, typer.Option("--output-dir", "-o", help="Directory to save CSV files")],
     time_range: Annotated[str, typer.Option("--time-range", "-t", help="Time range")] = "1h",
     step: Annotated[str, typer.Option("--step", "-s", help="Query step interval")] = "15s",
 ):
-    """Query metrics from Prometheus and save to CSV files"""
+    """Generate PromQL queries and query metrics from Prometheus, save to CSV files"""
     try:
         metrics_list = json.loads(metrics)
     except json.JSONDecodeError as e:
@@ -269,7 +222,7 @@ def query_metrics(
         client = MCPClient()
         await client.init()
         try:
-            results = await query_metrics_impl(
+            results = await generate_and_query_metrics(
                 metrics_list, namespace, time_range, output_dir, step,
                 mcp_client=client
             )

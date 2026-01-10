@@ -1,5 +1,5 @@
 """
-Query metrics using Maverick MCP (PromQL generation) and Prometheus MCP (execution)
+Generate PromQL and query metrics using Maverick MCP (PromQL generation) and Prometheus MCP (execution)
 Core function for metric queries - use orchestrate.py CLI for command-line access
 """
 
@@ -50,11 +50,11 @@ def prometheus_to_csv(result_text: str, csv_path: Path) -> int:
     return len(values)
 
 
-async def query_metrics(metrics: list[str], namespace: str, time_range: str,
-                       output_dir: Path, step: str = "15s",
-                       mcp_client: MCPClient = None):
+async def generate_and_query_metrics(metrics: list[str], namespace: str, time_range: str,
+                                     output_dir: Path, step: str = "1m",
+                                     mcp_client: MCPClient = None):
     """
-    Query metrics using Maverick (PromQL gen) and Prometheus (execution)
+    Generate PromQL and query metrics using Maverick (PromQL gen) and Prometheus (execution)
 
     Args:
         metrics: List of metric names
