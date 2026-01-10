@@ -54,20 +54,61 @@ go build -o loki-mcp-server ./cmd/server
 
 TODO
 
-6. Using Maverick tools and Metrics/Logs MCP tools from Cursor
+6. Maverick Text2SQL Semantic layer requires metadata discovery step to translate Text queries to Semantic Intent and to SQL. Ensure Semantic enrichment of metadata is done by following the steps in Maverick README for Semantic Enrichment
 
-6.1 Use Maverick tools to find relevant metrics for an issue
+```bash
 
-TODO
+cd maverick_query_engine
 
-6.2 Use Maverick tools to generate PromQL query
+uv run -m maverick_jobs.metrics_semantic_indexer_main --namespace "default:beer-service" --promql-url "http://localhost:9090" --redis-host "localhost" --redis-port 6380 --chromadb-host "localhost" --chromadb-port 8000 --batch-size 10 --limit 400 --skip-if-present --exclude-pattern "^(go|prometheus)"
+```
 
-TODO
+7. Using Maverick tools and Metrics/Logs MCP tools from Cursor
 
-6.3 Use Maverick tools to generate LogQL query
+7.1 Use Maverick tools to find relevant metrics for an issue
 
-TODO
+> Find 5 relevant Prometheus metrics for debugging the issue - Beer Service List API is returning 5xx errors and Database connection errors
 
-6.4 Use Maverick tools for E2E Troubleshooting using Metrics and Logs
+7.2 Use Maverick tools to generate PromQL query
 
-TODO
+> Generate PromQL query for finding 1-min rate of the metric beerservice_api_list_requests. Use Text2SQL namespace "default:beer-service"
+> Generate PromQL query for debugging using the metric hikaricp_connections_timeout. Use Text2SQL namespace "default:beer-service" 
+
+7.3 Use Maverick tools to generate LogQL query
+
+> Generate LogQL query to check for any errors or exceptions in beer-service logs
+
+7.4 Use Maverick tools for E2E Troubleshooting using Metrics and Logs
+
+**Example: Complete E2E Troubleshooting Prompt for Beer Service**
+
+```markdown
+### Problem Definition
+I'm debugging an issue with Beer Service:
+- Service: beer-service
+- Symptoms: "List API returning 5xx errors, suspected database connection issues"
+- Text2SQL namespace: "default:beer-service"
+
+### Step 1: Find Relevant Metrics
+Find 3 relevant Prometheus metrics for debugging the issue: 
+"Beer Service List API is returning 5xx errors and experiencing database connection problems"
+
+### Step 2: Generate PromQL Queries
+Generate PromQL queries for debugging using the 3 relevant metrics. Use Text2SQL namespace "default:beer-service":
+
+Let's say the generated queries are QUERY1, QUERY2, QUERY3.
+
+### Step 3: Execute Metrics Queries
+Execute the generated PromQL queries QUERY1, QUERY2, QUERY3 using the `prometheus_query_range` tool for last 1 hour and analyze the results. Use RFC3339 format for the start and end time.
+
+### Step 4: Generate LogQL Query
+Generate LogQL query to check for errors or exceptions in beer-service logs.
+
+### Step 5: Execute Log Query
+Execute the LogQL query using the `loki_query` tool for last 1 hour. Use RFC3339 format for the start and end time.
+
+### Step 6: Root Cause Analysis
+Based on metrics analysis and logs analysis:
+- Identify the root cause of the issue
+- Suggest remediation steps
+```
