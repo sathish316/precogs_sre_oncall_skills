@@ -5,13 +5,13 @@
             "args": [
                 "run",
                 "--directory",
-                "/path/to/maverick_query_engine",
+                "/Users/sathish316/code/sideprojects/maverickws/maverick_query_engine",
                 "python",
                 "-m",
                 "maverick_mcp_server.server"
             ],
             "env": {
-                "PYTHONPATH": "/path/to/maverick_query_engine"
+                "PYTHONPATH": "/Users/sathish316/code/sideprojects/maverickws/maverick_query_engine"
             }
         },
         "prometheus": {

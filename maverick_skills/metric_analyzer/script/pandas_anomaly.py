@@ -1,16 +1,16 @@
-#!/usr/bin/env python3
 """
 Metrics Anomaly Detection using IQR (Interquartile Range) Algorithm
 
-This script analyzes time series metrics data to detect anomalies using
-statistical methods based on the Interquartile Range.
+This module provides core functions for analyzing time series metrics data
+to detect anomalies using statistical methods based on the Interquartile Range.
 
 CSV Input Format: timestamp,value
+
+Note: CLI functionality has been moved to orchestrate.py
+Use: uv run orchestrate.py analyze --help
 """
 
-import argparse
 import json
-import sys
 from dataclasses import dataclass, asdict
 from pathlib import Path
 from typing import Optional
@@ -277,99 +277,3 @@ def merge_with_existing(new_data: dict, output_file: str) -> dict:
             pass
 
     return new_data
-
-
-def parse_args() -> argparse.Namespace:
-    """Parse command line arguments."""
-    parser = argparse.ArgumentParser(
-        description="Analyze time series metrics for anomalies using IQR algorithm",
-        formatter_class=argparse.RawDescriptionHelpFormatter,
-        epilog="""
-Examples:
-  %(prog)s -m cpu_usage -i cpu_usage.csv
-  %(prog)s -m http_requests -i metrics.csv -o analysis.json
-  %(prog)s -m latency -i latency.csv -o /tmp/analysis.json --iqr-multiplier 2.0 --format spec --merge
-        """,
-    )
-
-    parser.add_argument(
-        "-m", "--metric-name", required=True, help="Name of the metric being analyzed"
-    )
-
-    parser.add_argument(
-        "-i",
-        "--input-file",
-        required=True,
-        help="Path to input CSV file (format: timestamp,value)",
-    )
-
-    parser.add_argument(
-        "-o", "--output-file", help="Path to output JSON file (default: stdout)"
-    )
-
-    parser.add_argument(
-        "--iqr-multiplier",
-        type=float,
-        default=1.5,
-        help="IQR multiplier for anomaly bounds (default: 1.5)",
-    )
-
-    parser.add_argument(
-        "--format",
-        choices=["full", "spec"],
-        default="full",
-        help='Output format: "full" for detailed output, "spec" for SPEC.md format (default: full)',
-    )
-
-    parser.add_argument(
-        "--merge",
-        action="store_true",
-        help="Merge results with existing output file (only works with --format spec)",
-    )
-
-    return parser.parse_args()
-
-
-def main() -> int:
-    """Main entry point."""
-    args = parse_args()
-
-    try:
-        # Load data
-        df = load_timeseries_csv(args.input_file)
-
-        # Analyze
-        result = analyze_metric(df, args.metric_name, args.iqr_multiplier)
-
-        # Format output
-        output_data = format_output(result, args.format)
-
-        # Handle merge if requested
-        if args.merge and args.output_file and args.format == "spec":
-            output_data = merge_with_existing(output_data, args.output_file)
-
-        # Output
-        if args.output_file:
-            save_output(output_data, args.output_file)
-            print(f"Analysis saved to: {args.output_file}")
-        else:
-            print(json.dumps(output_data, indent=2))
-
-        return 0
-
-    except FileNotFoundError as e:
-        print(json.dumps({"status": "error", "message": str(e)}), file=sys.stderr)
-        return 1
-    except ValueError as e:
-        print(json.dumps({"status": "error", "message": str(e)}), file=sys.stderr)
-        return 1
-    except Exception as e:
-        print(
-            json.dumps({"status": "error", "message": f"Unexpected error: {e}"}),
-            file=sys.stderr,
-        )
-        return 1
-
-
-if __name__ == "__main__":
-    sys.exit(main())
