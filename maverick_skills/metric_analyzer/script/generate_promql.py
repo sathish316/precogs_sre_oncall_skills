@@ -17,34 +17,45 @@ async def generate_promql(metrics: list[str], namespace: str,
     Args:
         metrics: List of metric names
         namespace: Prometheus namespace
-        query: Natural language query for context
-        aggregation: Aggregation function
-        time_window: Time window for rate/increase
-        labels: Label filters
+        query: Natural language query for context (description of what to query)
+        aggregation: Aggregation function (e.g., "rate", "sum", "avg")
+        time_window: Time window for rate/increase (e.g., "1m", "5m", "1h")
+        labels: Label filters as key-value pairs
         mcp_client: Initialized MCP client instance
 
     Returns:
         Dict mapping metric names to PromQL queries
     """
+    import json
     results = {}
 
     for i, metric_name in enumerate(metrics, 1):
         print(f"\n[{i}/{len(metrics)}] Generating PromQL for: {metric_name}", file=sys.stderr)
 
-        # Build arguments
-        tool_args = {"metric": metric_name, "namespace": namespace}
+        # Build metrics_query_intent JSON
+        intent = {
+            "namespace": namespace,
+            "metric_name": metric_name
+        }
+
+        # Add description - use query if provided, otherwise create default
         if query:
-            tool_args["query"] = query
+            intent["description"] = query
+        else:
+            intent["description"] = f"Query {metric_name}"
+
+        # Add optional fields
         if aggregation:
-            tool_args["aggregation"] = aggregation
+            intent["aggregation"] = aggregation
         if time_window:
-            tool_args["time_window"] = time_window
+            intent["window"] = time_window
         if labels:
-            tool_args["labels"] = labels
+            intent["filters"] = labels
 
         try:
-            # Call PromQL generation tool (pattern matches "promql" in tool name)
-            result_text = await mcp_client.call_tool("promql", **tool_args)
+            # Call PromQL generation tool with JSON string
+            metrics_query_intent = json.dumps(intent)
+            result_text = await mcp_client.call_tool("maverick_construct_promql_query", metrics_query_intent=metrics_query_intent)
             promql = result_text.strip() if result_text else metric_name
             results[metric_name] = promql
             print(f"  PromQL: {promql}", file=sys.stderr)
