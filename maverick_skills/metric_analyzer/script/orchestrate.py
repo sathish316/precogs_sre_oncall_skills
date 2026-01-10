@@ -17,7 +17,7 @@ from typing_extensions import Annotated
 # Import core functions from other modules
 from search_metrics import search_metrics
 from generate_promql import generate_promql
-from query_metrics import query_metrics
+from query_metrics import query_metrics as query_metrics_impl
 from mcp_helper import MCPClient
 from pandas_anomaly import load_timeseries_csv, analyze_metric, format_output, save_output, merge_with_existing
 
@@ -88,7 +88,7 @@ async def orchestrate(problem_description: str, namespace: str, semantic_query: 
         print(f"Step 2: Querying metrics from Prometheus", file=sys.stderr)
         print(f"{'='*60}", file=sys.stderr)
 
-        query_results = await query_metrics(
+        query_results = await query_metrics_impl(
             metrics, namespace, time_range, metrics_dir,
             mcp_client=mcp_client
         )
@@ -182,7 +182,7 @@ def run_orchestrate(
 
 
 @app.command(name="search-metrics")
-def search(
+def search_metrics(
     query: Annotated[str, typer.Option("--query", "-q", help="Semantic search query")],
     namespace: Annotated[str, typer.Option("--namespace", "-n", help="Prometheus namespace")],
     limit: Annotated[int, typer.Option("--limit", "-l", help="Max metrics to return")] = 10,
@@ -205,7 +205,7 @@ def search(
 
 
 @app.command(name="generate-promql")
-def generate(
+def generate_promql(
     metrics: Annotated[str, typer.Option("--metrics", "-m", help="JSON array or comma-separated metric names")],
     namespace: Annotated[str, typer.Option("--namespace", "-n", help="Prometheus namespace")],
     query: Annotated[Optional[str], typer.Option("--query", "-q", help="Natural language query for context")] = None,
@@ -251,7 +251,7 @@ def generate(
 
 
 @app.command(name="query-metrics")
-def query(
+def query_metrics(
     metrics: Annotated[str, typer.Option("--metrics", "-m", help="JSON array of metric names")],
     namespace: Annotated[str, typer.Option("--namespace", "-n", help="Prometheus namespace")],
     output_dir: Annotated[Path, typer.Option("--output-dir", "-o", help="Directory to save CSV files")],
@@ -269,7 +269,7 @@ def query(
         client = MCPClient()
         await client.init()
         try:
-            results = await query_metrics(
+            results = await query_metrics_impl(
                 metrics_list, namespace, time_range, output_dir, step,
                 mcp_client=client
             )
@@ -288,7 +288,7 @@ def query(
 
 
 @app.command(name="analyze-anomalies")
-def analyze(
+def analyze_metrics(
     input_path: Annotated[Path, typer.Option("--input", "-i", help="Input CSV file or directory containing CSV files")],
     output_file: Annotated[Optional[Path], typer.Option("--output", "-o", help="Output JSON file path")] = None,
     iqr_multiplier: Annotated[float, typer.Option("--iqr-multiplier", help="IQR multiplier for anomaly bounds")] = 1.5,

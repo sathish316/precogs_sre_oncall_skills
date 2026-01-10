@@ -78,8 +78,24 @@ async def query_metrics(metrics: list[str], namespace: str, time_range: str,
         try:
             # Generate PromQL using Maverick MCP
             try:
-                promql = await mcp_client.call_tool("promql", metric=metric_name, namespace=namespace)
-                promql = promql.strip() if promql else metric_name
+                # Build metrics_query_intent JSON
+                intent = {
+                    "namespace": namespace,
+                    "metric_name": metric_name,
+                    "description": f"Query {metric_name}"
+                }
+                metrics_query_intent = json.dumps(intent)
+                result_text = await mcp_client.call_tool("maverick_construct_promql_query", metrics_query_intent=metrics_query_intent)
+
+                # Parse the JSON response and extract the query field
+                if result_text:
+                    result_json = json.loads(result_text)
+                    if isinstance(result_json, dict) and "query" in result_json:
+                        promql = result_json["query"]
+                    else:
+                        promql = result_text.strip()
+                else:
+                    promql = metric_name
             except:
                 promql = metric_name
 
@@ -87,7 +103,7 @@ async def query_metrics(metrics: list[str], namespace: str, time_range: str,
 
             # Execute query using Prometheus MCP
             result_text = await mcp_client.call_tool(
-                "query_range",
+                "prometheus_prometheus_query_range",
                 query=promql,
                 start=start_time,
                 end=end_time,
