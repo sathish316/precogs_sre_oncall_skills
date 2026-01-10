@@ -117,14 +117,87 @@ class MCPClient:
 
         result = await self._client_context(execute)
 
-        # Extract text from result
-        if hasattr(result, 'data'):
-            return result.data
+        # Extract text from result - prioritize content over data
+        # Content contains the actual metric data as TextContent objects
+        if hasattr(result, 'content') and result.content:
+            # Collect all text content
+            texts = []
+            for content in result.content:
+                if hasattr(content, 'text'):
+                    texts.append(content.text)
+
+            # If we have text content, combine them into a JSON array
+            if texts:
+                # Each text is a JSON object, combine into array
+                if len(texts) == 1:
+                    # Single item - return as-is if it's already valid JSON
+                    return texts[0]
+                else:
+                    # Multiple items - wrap in array
+                    return '[' + ','.join(texts) + ']'
+
+        # Fallback to data attribute
+        if hasattr(result, 'data') and result.data:
+            # Check if data is a FastMCP output object with result attribute
+            if hasattr(result.data, 'result'):
+                data_obj = result.data
+                # Convert to JSON-serializable format
+                if isinstance(data_obj.result, (list, dict)):
+                    try:
+                        # Try to use model_dump if available (Pydantic models)
+                        if hasattr(data_obj, 'model_dump'):
+                            return json.dumps(data_obj.model_dump()['result'])
+                        # Try to serialize each item
+                        serialized = []
+                        for item in data_obj.result:
+                            if hasattr(item, 'model_dump'):
+                                serialized.append(item.model_dump())
+                            elif hasattr(item, '__dict__'):
+                                serialized.append(item.__dict__)
+                            else:
+                                serialized.append(item)
+                        return json.dumps(serialized)
+                    except Exception:
+                        pass
+            # If data is a simple type, return it
+            if isinstance(result.data, (str, int, float, bool, list, dict)):
+                return result.data if isinstance(result.data, str) else json.dumps(result.data)
+
         if hasattr(result, 'content') and result.content:
             for content in result.content:
                 if hasattr(content, 'text'):
                     return content.text
-        return None
+
+        # Handle FastMCP output objects (e.g., search_relevant_metricsOutput)
+        if hasattr(result, 'result'):
+            # Check if the result attribute is a list or dict
+            if isinstance(result.result, (list, dict)):
+                # Convert to JSON-serializable format
+                try:
+                    # Try to use model_dump if available (Pydantic models)
+                    if hasattr(result, 'model_dump'):
+                        return json.dumps(result.model_dump()['result'])
+                    # Try to serialize directly
+                    serialized = []
+                    for item in result.result:
+                        if hasattr(item, 'model_dump'):
+                            serialized.append(item.model_dump())
+                        elif hasattr(item, '__dict__'):
+                            serialized.append(item.__dict__)
+                        else:
+                            serialized.append(item)
+                    return json.dumps(serialized)
+                except Exception:
+                    pass
+            return json.dumps(result.result)
+
+        # Handle case where result is a complex object - convert to JSON string
+        try:
+            # Try to serialize the result to JSON
+            return json.dumps(result)
+        except (TypeError, ValueError):
+            # If that fails, convert to string
+            return str(result)
 
     async def close(self):
         """Close is handled by FastMCP context manager"""

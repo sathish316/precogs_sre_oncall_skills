@@ -21,24 +21,45 @@ async def search_metrics(query: str, namespace: str, limit: int, mcp_client: MCP
     Returns:
         List of metric names
     """
-    # Call search tool (uses pattern matching to find the search tool)
+    # Construct problem_json as expected by maverick_search_relevant_metrics
+    problem_json = json.dumps({
+        "description": query,
+        "namespace": namespace
+    })
+
+    # Call search tool with correct parameter format
     result_text = await mcp_client.call_tool(
-        "search",
-        query=query,
-        namespace=namespace,
+        "maverick_search_relevant_metrics",
+        problem_json=problem_json,
         limit=limit
     )
 
-    # Parse result
+    # Parse result - the MCP tool returns a list of metric objects with metadata
     metrics = []
     try:
-        data = json.loads(result_text)
+        # If result_text is already a dict or list, use it directly
+        if isinstance(result_text, (dict, list)):
+            data = result_text
+        else:
+            data = json.loads(result_text)
         if isinstance(data, list):
-            metrics = data
+            # Extract metric names from the list of metric objects
+            # Each object has: metric_name, similarity_score, description, etc.
+            for item in data:
+                if isinstance(item, dict) and 'metric_name' in item:
+                    metrics.append(item['metric_name'])
+                elif isinstance(item, str):
+                    metrics.append(item)
         elif isinstance(data, dict):
-            metrics = data.get('metrics', data.get('results', []))
+            # Handle dict response format
+            results = data.get('metrics', data.get('results', []))
+            for item in results:
+                if isinstance(item, dict) and 'metric_name' in item:
+                    metrics.append(item['metric_name'])
+                elif isinstance(item, str):
+                    metrics.append(item)
     except json.JSONDecodeError:
-        # Plain text format
+        # Fallback to plain text parsing
         metrics = [line.strip() for line in result_text.strip().split('\n')
                   if line.strip() and not line.startswith('#')]
 
