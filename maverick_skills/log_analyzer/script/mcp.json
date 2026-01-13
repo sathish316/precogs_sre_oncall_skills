@@ -1,0 +1,25 @@
+{
+    "mcpServers": {
+        "maverick": {
+            "command": "uv",
+            "args": [
+                "run",
+                "--directory",
+                "/Users/sathish316/code/sideprojects/maverickws/maverick_query_engine",
+                "python",
+                "-m",
+                "maverick_mcp_server.server"
+            ],
+            "env": {
+                "PYTHONPATH": "/Users/sathish316/code/sideprojects/maverickws/maverick_query_engine"
+            }
+        },
+        "lokiserver": {
+            "command": "/Users/sathish316/code/sideprojects/maverickws/maverick_agentskills_examples/mcp/loki-mcp/loki-mcp-server",
+            "args": [],
+            "env": {
+                "LOKI_URL": "http://localhost:3100"
+            }
+        }
+    }
+}

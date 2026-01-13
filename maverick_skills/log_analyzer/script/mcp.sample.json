@@ -1,0 +1,25 @@
+{
+    "mcpServers": {
+        "maverick": {
+            "command": "uv",
+            "args": [
+                "run",
+                "--directory",
+                "/path/to/maverick_query_engine",
+                "python",
+                "-m",
+                "maverick_mcp_server.server"
+            ],
+            "env": {
+                "PYTHONPATH": "/path/to/maverick_query_engine"
+            }
+        },
+        "loki": {
+            "command": "npx",
+            "args": ["loki-mcp@latest", "stdio"],
+            "env": {
+                "LOKI_URL": "http://localhost:3100"
+            }
+        }
+    }
+}

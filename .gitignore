@@ -2,3 +2,5 @@ maverick_skills/log_analyzer/mcp.json
 maverick_skills/metric_analyzer/mcp.json
 .claude/skills/metrics_analyzer
 list_tools.py
+__pycache__
+uv.lock
