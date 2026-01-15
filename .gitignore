@@ -4,3 +4,4 @@ maverick_skills/metric_analyzer/mcp.json
 list_tools.py
 __pycache__
 uv.lock
+.claude/skills

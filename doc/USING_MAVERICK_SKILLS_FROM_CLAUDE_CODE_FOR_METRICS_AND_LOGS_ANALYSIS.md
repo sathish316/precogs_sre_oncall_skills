@@ -20,6 +20,14 @@ mkdir -p .claude/skills
 cp -r /path/to/maverick_agentskills_examples/maverick_skills/metric_analyzer .claude/skills
 ```
 
+or
+
+ClaudeCode(CC)> install project skills from the directory /path/to/maverick_agentskills_examples/maverick_skills/metric_analyzer
+
+or 
+
+For skill development, consider Symlinks as indicated in Troubleshooting section
+
 3.2 Restart Claude code and check if the skill is installed
 
 ```bash
@@ -46,6 +54,19 @@ This skill connects to Prometheus using MCP server. Change mcp.json configuratio
 
 4.1 Install skill
 
+```bash
+mkdir -p .claude/skills
+cp -r /path/to/maverick_agentskills_examples/maverick_skills/log_analyzer .claude/skills
+```
+
+or
+
+ClaudeCode(CC)> install project skills from the directory /path/to/maverick_agentskills_examples/maverick_skills/log_analyzer
+
+or
+
+For skill development, consider Symlinks as indicated in Troubleshooting section
+
 4.2 Restart Claude code and check if the skill is installed
 
 4.3 Invoke the skill and check if it works
@@ -60,6 +81,17 @@ This skill connects to Loki using MCP server. Change mcp.json configuration if r
 
 ```bash
 go build -o loki-mcp-server ./cmd/server
+```
+
+# Troubleshooting
+
+1. Symlinks
+Symlink the skill instead of installing it to make sure claude code can edit the skill in one place
+
+```bash
+mkdir -p .claude/skills
+ln -s maverick_skills/metric_analyzer .claude/skills/metric_analyzer
+ln -s maverick_skills/log_analyzer .claude/skills/log_analyzer
 ```
 
 # Appendix
