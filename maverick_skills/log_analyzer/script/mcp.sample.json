@@ -14,12 +14,8 @@
                 "PYTHONPATH": "/path/to/maverick_query_engine"
             }
         },
-        "loki": {
-            "command": "npx",
-            "args": ["loki-mcp@latest", "stdio"],
-            "env": {
-                "LOKI_URL": "http://localhost:3100"
-            }
+        "loki-mcp": {
+            "url": "http://localhost:8080/sse"
         }
     }
 }

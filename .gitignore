@@ -5,3 +5,4 @@ list_tools.py
 __pycache__
 uv.lock
 .claude/skills
+.codex/skills

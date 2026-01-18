@@ -86,12 +86,12 @@ uv run -m maverick_jobs.metrics_semantic_indexer_main --namespace "default:beer-
 ### Problem Definition
 I'm debugging an issue with Beer Service:
 - Service: beer-service
-- Symptoms: "List API returning 5xx errors, suspected database connection issues"
+- Symptoms: "List API returning 5xx errors"
 - Text2SQL namespace: "default:beer-service"
 
 ### Step 1: Find Relevant Metrics
-Find 3 relevant Prometheus metrics for debugging the issue: 
-"Beer Service List API is returning 5xx errors and experiencing database connection problems"
+Find 3 relevant Prometheus metrics for debugging the issue:
+"Beer Service List API is returning 5xx errors"
 
 ### Step 2: Generate PromQL Queries
 Generate PromQL queries for debugging using the 3 relevant metrics. Use Text2SQL namespace "default:beer-service":

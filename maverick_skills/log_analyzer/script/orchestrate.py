@@ -86,7 +86,7 @@ async def query_loki(
     try:
         # Call Loki MCP to execute query
         result = await mcp_client.call_tool(
-            "loki_query_loki", query=query, time_range=time_range, limit=limit
+            "loki-mcp_loki_query", query=query, start=f"-{time_range}", limit=limit, format="json"
         )
 
         # Parse the result

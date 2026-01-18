@@ -11,7 +11,7 @@ cd maverick_query_engine
 uv run -m maverick_jobs.metrics_semantic_indexer_main --namespace "default:beer-service" --promql-url "http://localhost:9090" --redis-host "localhost" --redis-port 6380 --chromadb-host "localhost" --chromadb-port 8000 --batch-size 10 --limit 400 --skip-if-present --exclude-pattern "^(go|prometheus)"
 ```
 
-3. Install Metrics Analyzer skill in Claude code
+3. Install Metrics Analyzer skill in Claude code to Analyze Metrics
 
 3.1 Install skill
 
@@ -50,9 +50,25 @@ CC> what skills do you have?
 
 This skill connects to Prometheus using MCP server. Change mcp.json configuration if required to adjust Prometheus settings.
 
-4. Install Log Analyzer skill in Claude code
+4. Install Log Analyzer skill in Claude code to Analyze Logs
 
-4.1 Install skill
+4.1 Start Loki MCP Server
+
+This skill connects to Loki using MCP server. Change mcp.json configuration if required to adjust Loki settings. Steps to start [Loki MCP server](https://github.com/grafana/loki-mcp) as http server:
+
+```bash
+# build loki mcp server
+go build -o loki-mcp-server ./cmd/server
+
+# start loki mcp server
+nohup ./loki-mcp-server > loki-mcp-server.log 2>&1 &
+
+# stop loki mcp server
+ps aux | grep loki-mcp-server
+kill -9 <pid>
+```
+
+4.2 Install skill
 
 ```bash
 mkdir -p .claude/skills
@@ -67,21 +83,19 @@ or
 
 For skill development, consider Symlinks as indicated in Troubleshooting section
 
-4.2 Restart Claude code and check if the skill is installed
+4.3 Restart Claude code and check if the skill is installed
 
-4.3 Invoke the skill and check if it works
+> /skills
+
+or
+
+CC> what skills do you have?
+
+4.4 Invoke the skill and check if it works
 
 > Use Log analyzer skill to Generate LogQL query to check for any errors or exceptions in beer-service logs
 
-> Use Log analyzer skill to analyze the issue - "Beer Service List API is returning 5xx errors"
-
-4.4 Troubleshooting
-
-This skill connects to Loki using MCP server. Change mcp.json configuration if required to adjust Loki settings. [Loki MCP server](https://github.com/grafana/loki-mcp) requires a build step:
-
-```bash
-go build -o loki-mcp-server ./cmd/server
-```
+> Use Log analyzer skill to analyze the issue - "Beer Service Get API is returning 5xx errors"
 
 # Troubleshooting
 
@@ -90,8 +104,34 @@ Symlink the skill instead of installing it to make sure claude code can edit the
 
 ```bash
 mkdir -p .claude/skills
-ln -s maverick_skills/metric_analyzer .claude/skills/metric_analyzer
-ln -s maverick_skills/log_analyzer .claude/skills/log_analyzer
+ln -s /path/to/maverick_skills_examples/maverick_skills/metric_analyzer .claude/skills/metric_analyzer
+ln -s /path/to/maverick_skills_examples/maverick_skills/log_analyzer .claude/skills/log_analyzer
+```
+
+2. Loki MCP server not available
+
+Clone or update the Loki MCP server submodule
+
+```bash
+git submodule init && git submodule update
+cd /path/to/maverick_agentskills_examples/mcp/loki-mcp
+```
+
+```bash
+git clone https://github.com/grafana/loki-mcp.git
+cd loki-mcp
+```
+
+Build the Loki MCP server
+
+```bash
+go build -o loki-mcp-server ./cmd/server
+```
+
+If Loki MCP server is already running, ensure it is stopped
+```bash
+ps aux | grep loki-mcp-server
+kill -9 <pid>
 ```
 
 # Appendix
