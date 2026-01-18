@@ -9,6 +9,7 @@ import sys
 from pathlib import Path
 from typing import Optional
 import traceback
+from datetime import datetime, timezone, timedelta
 
 import typer
 from typing_extensions import Annotated
@@ -71,7 +72,7 @@ async def generate_logql_query(
 
 
 async def query_loki(
-    query: str, time_range: str = "1h", limit: int = 100, mcp_client: MCPClient = None
+    query: str, limit: int = 20, mcp_client: MCPClient = None
 ) -> dict:
     """Execute LogQL query using Loki MCP"""
 
@@ -84,20 +85,29 @@ async def query_loki(
         close_client = True
 
     try:
+        # Calculate start and end times in RFC3339 format (defaults to 1h range)
+        end_time = datetime.now(timezone.utc)
+        start_time = end_time - timedelta(hours=1)
+
+        start_rfc3339 = start_time.strftime('%Y-%m-%dT%H:%M:%SZ')
+        end_rfc3339 = end_time.strftime('%Y-%m-%dT%H:%M:%SZ')
+
         # Call Loki MCP to execute query
         result = await mcp_client.call_tool(
-            "loki-mcp_loki_query", query=query, start=f"-{time_range}", limit=limit, format="json"
+            "loki-mcp_loki_query", query=query, start=start_rfc3339, end=end_rfc3339, limit=limit, format="json"
         )
 
         # Parse the result
+        # Loki response structure: {status, data: {resultType, result: [{stream: {labels}, values: [[timestamp, line], ...]}]}}
         result_data = json.loads(result)
 
-        logs = result_data.get("logs", [])
-        total = result_data.get("total_entries", len(logs))
+        data = result_data.get("data", {})
+        streams = data.get("result", [])
+        total = sum(len(stream.get("values", [])) for stream in streams)
 
         print(f"✓ Retrieved {total} log entries", file=sys.stderr)
 
-        return {"logs": logs, "total_entries": total}
+        return {"logs": result_data, "total_entries": total}
 
     finally:
         if close_client:
@@ -105,7 +115,7 @@ async def query_loki(
 
 
 async def analyze_logs(
-    problem_description: str, namespace: str, service: str, time_range: str = "1h", limit: int = DEFAULT_LOG_LIMIT
+    problem_description: str, namespace: str, service: str, limit: int = DEFAULT_LOG_LIMIT
 ):
     """Complete log analysis workflow: generate LogQL + query logs"""
 
@@ -135,7 +145,7 @@ async def analyze_logs(
         print(f"Step 2: Querying Loki", file=sys.stderr)
         print(f"{'=' * 60}", file=sys.stderr)
 
-        results = await query_loki(query, time_range, limit, mcp_client=mcp_client)
+        results = await query_loki(query, limit, mcp_client=mcp_client)
 
         # Combine results
         output = {
@@ -203,10 +213,6 @@ def generate_logql_cmd(
 @app.command(name="query-logs")
 def query_logs_cmd(
     query: Annotated[str, typer.Option("--query", "-q", help="LogQL query to execute")],
-    time_range: Annotated[
-        str,
-        typer.Option("--time-range", "-t", help="Time range (e.g., '1h', '30m', '2d')"),
-    ] = "1h",
     limit: Annotated[
         int,
         typer.Option("--limit", "-l", help="Maximum number of log entries to return"),
@@ -218,7 +224,7 @@ def query_logs_cmd(
         client = MCPClient()
         await client.init()
         try:
-            results = await query_loki(query, time_range, limit, mcp_client=client)
+            results = await query_loki(query, limit, mcp_client=client)
             print(json.dumps(results, indent=2))
         finally:
             await client.close()
@@ -250,10 +256,6 @@ def run_analyze_logs(
             "--service", "-s", help="Service name to query logs for (e.g., 'beer-service')"
         ),
     ],
-    time_range: Annotated[
-        str,
-        typer.Option("--time-range", "-t", help="Time range (e.g., '1h', '30m', '2d')"),
-    ] = "1h",
     limit: Annotated[
         int,
         typer.Option("--limit", "-l", help="Maximum number of log entries to return"),
@@ -261,7 +263,7 @@ def run_analyze_logs(
 ):
     """Run complete log analysis workflow (generate LogQL + query logs)"""
     try:
-        asyncio.run(analyze_logs(problem_description, namespace, service, time_range, limit))
+        asyncio.run(analyze_logs(problem_description, namespace, service, limit))
     except Exception as e:
         print(f"\nERROR: {e}", file=sys.stderr)
         traceback.print_exc(file=sys.stderr)

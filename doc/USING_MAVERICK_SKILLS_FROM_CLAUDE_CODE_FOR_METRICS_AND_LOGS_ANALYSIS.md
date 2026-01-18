@@ -93,9 +93,9 @@ CC> what skills do you have?
 
 4.4 Invoke the skill and check if it works
 
-> Use Log analyzer skill to Generate LogQL query to check for any errors or exceptions in beer-service logs
+> Use Log analyzer skill to Generate LogQL query for the issue - "Beer Service Get API is failing"
 
-> Use Log analyzer skill to analyze the issue - "Beer Service Get API is returning 5xx errors"
+> Use Log analyzer skill to analyze the issue - "Beer Service Get API is failing"
 
 # Troubleshooting
 
@@ -110,29 +110,32 @@ ln -s /path/to/maverick_skills_examples/maverick_skills/log_analyzer .claude/ski
 
 2. Loki MCP server not available
 
-Clone or update the Loki MCP server submodule
+Clone or update the Loki MCP server submodule.
+Build and start Loki MCP HTTP server.
 
 ```bash
+# clone from submodule
 git submodule init && git submodule update
 cd /path/to/maverick_agentskills_examples/mcp/loki-mcp
-```
 
-```bash
+# clone in a fresh dir
 git clone https://github.com/grafana/loki-mcp.git
 cd loki-mcp
-```
 
-Build the Loki MCP server
-
-```bash
+# build Loki MCP server
 go build -o loki-mcp-server ./cmd/server
+
+# start Loki MCP HTTP server
+nohup ./loki-mcp-server > loki-mcp-server.log 2>&1 &
 ```
 
-If Loki MCP server is already running, ensure it is stopped
-```bash
-ps aux | grep loki-mcp-server
-kill -9 <pid>
-```
+3. Query execution returns 0 results
+
+3.1 Go to Loki console in Grafana and debug with generated query to find the issue.
+
+3.2 Use the following skill to debug the query
+
+> Use Log analyzer skill to query logs for the query - "{service_name=\"beer-service\"} |~ \"(?i)error|exception\""
 
 # Appendix
 
