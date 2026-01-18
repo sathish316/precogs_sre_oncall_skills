@@ -14,6 +14,26 @@ For more details on AgentSkills, refer to Anthropic's blog announcement - https:
 
 <img src="maverick_agentskills_architecture.drawio.png" alt="Maverick AgentSkills Architecture">
 
+## AgentSkills Usage Examples
+
+### Using Maverick AgentSkills from ClaudeCode
+
+Follow the steps in [Using Maverick Skills from Claude Code for Metrics/Logs analysis](doc/USING_MAVERICK_SKILLS_FROM_CLAUDE_CODE_FOR_METRICS_AND_LOGS_ANALYSIS.md) to use Maverick Text2SQL Engine as a Skill from Claude Code
+
+Demo video for LogAnalyzer skill - https://youtu.be/T9wKbCRUHMI
+
+<p align="center">
+  <a href="https://youtu.be/T9wKbCRUHMI">
+    <img src="https://img.youtube.com/vi/T9wKbCRUHMI/0.jpg" />
+  </a>
+</p>
+
+Demo video for MetricAnalyzer skill - TODO
+
+### Using Maverick AgentSkills from Codex
+
+The steps for Codex are similar to Claude Code, except they are stored in `.codex/skills` directory. Refer to https://developers.openai.com/codex/skills/ for more details for Codex Skills.
+
 ## MCP Usage Examples
 
 Follow the steps in Maverick Query Engine README to install and setup the MCP server.
@@ -76,12 +96,6 @@ Add the following to .mcp.json of Claude Code
 4. Generate a Splunk query to check for database connection errors
 5. Generate a MySQL query to find Top 10 most sold items from last week's orders
 6. Generate a Neo4j Cypher query to find co-actors of Tom Hanks's co-actors in movies database
-
-## AgentSkills Usage Examples
-
-### Using Maverick AgentSkills from ClaudeCode
-
-### Using Maverick AgentSkills from Codex
 
 ## Eval suite
 
