@@ -1384,6 +1384,7 @@ dependencies = [
     { name = "fastmcp" },
     { name = "mcp" },
     { name = "pandas" },
+    { name = "typer" },
 ]
 
 [package.metadata]
@@ -1391,6 +1392,7 @@ requires-dist = [
     { name = "fastmcp", specifier = ">=2.14.2" },
     { name = "mcp", specifier = ">=1.25.0" },
     { name = "pandas", specifier = ">=2.3.3" },
+    { name = "typer", specifier = ">=0.15.0" },
 ]
 
 [[package]]

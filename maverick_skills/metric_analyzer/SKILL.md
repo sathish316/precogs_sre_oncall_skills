@@ -13,59 +13,26 @@ Steps to execute the metric analysis workflow:
 
 2. Ask the user for a problem description to analyze if not provided
 
-3. Based on the problem context, generate a semantic query in less than 200 characters to identify relevant metrics
+3. Based on the problem context, generate a semantic query in less than 200 characters to identify relevant metrics. Use the command `search-metrics` to search for relevant metrics for the semantic query. Ask the user how many relevant metrics they want to analyze, default to 5.
 
-Execute the full analysis with:
-```bash
-cd ./script
-uv run orchestrate.py full-analysis \
-    --problem-description "$PROBLEM_DESCRIPTION" \
-    --namespace "$MAVERICK_TEXT2SQL_NAMESPACE" \
-    --semantic-query "$SEMANTIC_QUERY" \
-    --time-range "1h" \
-    --max-metrics 5
-```
+4. Ask the user for the list of metric names that they want to analyze. The user should be able to provide this list in any form - one metric at a time, comma separated list of metric names, a multi-select checkbox to select potential metric names to analyze.
 
-The `full-analysis` command will:
-1. Search for relevant metrics using Maverick Text2SQL MCP
-2. For each relevant metric:
-   - Generate PromQL query using Maverick Text2SQL MCP
-   - Execute PromQL query using Prometheus MCP
-   - Store results in CSV format: timestamp,value
-3. Analyze each metric CSV for anomalies using IQR algorithm
-4. Save combined analysis results to `/tmp/metrics_analysis_<timestamp>/metrics_analysis.json`
+5. For each metric selected by the user, check if the metric name ends with Spring Micrometer suffixes like `_requests`, `_seconds`. If it does, ask the user if this metric needs Spring Micrometer transformation?. Based on the user's response, set the `--spring-micrometer-transform` flag accordingly when running the `metric-analysis` command.
 
-Output format:
-```json
-{
-  "metrics_analysis": {
-    "metric_name": {
-      "analysis": "Found 5 anomalies out of 240 data points (2.08%)",
-      "statistics": {
-        "total_points": 240,
-        "anomaly_count": 5,
-        "anomaly_percentage": 2.08,
-        "mean": 127.45,
-        "std": 12.34,
-        "min": 100.0,
-        "max": 180.0,
-        "q1": 120.0,
-        "q3": 135.0,
-        "iqr": 15.0,
-        "lower_bound": 97.5,
-        "upper_bound": 157.5
-      },
-      "anomalies": [
-        {
-          "timestamp": "2026-01-10T10:05:00Z",
-          "value": 180.0,
-          "deviation": "above"
-        }
-      ]
-    }
-  }
-}
-```
+6. For each metric selected by the user, perform the metric-analysis workflow for each metric and summarize the analysis results.
+
+## Metric Analysis Workflow
+
+The Metric Analysis workflow for each metric should:
+1. Generate PromQL query using the command `generate-query`, which internally uses Maverick Text2SQL MCP
+2. Execute PromQL query using the command `query-metrics`, which internally uses Prometheus MCP and Store results in CSV format with filename in the format "$HOME/tmp/${problem_alias}_${metric_name}.csv" and contents in the format: timestamp,value
+4. Analyze each metric CSV for anomalies using the command `analyze-anomalies`
+5. Save analysis results to a file in the format "$HOME/tmp/${problem_alias}_${metric_name}_analysis.csv"
+6. Reason about the problem using the analysis results of each metric and summarize the results.
+
+Guidelines:
+1. Use the `meter_type` obtained from search-metrics results.
+2. The `--problem-alias` is a short hyphenated identifier derived from the problem description, used for naming output files (e.g., "API errors and database issues" → "api-db-errors").
 
 ## Available Commands
 
@@ -78,34 +45,64 @@ Search for relevant metrics using semantic search:
 ```bash
 cd ./script
 uv run orchestrate.py search-metrics \
-    --query "API errors and database issues" \
+    --problem-description "API errors and database issues" \
     --namespace "default:beer-service" \
-    --limit 10
+    --limit 5
 ```
 
-**Output**: JSON array of metric names
+**Output**: JSON array of metric objects with metadata including `meter_type`. Use the `meter_type` in subsequent calls to `generate-query` and `metric-analysis` commands.
 ```json
 [
-  "beerservice_api_list_requests",
-  "hikaricp_connections_timeout",
-  "http_server_requests_seconds"
+  {
+    "metric_name": "beerservice_api_list_requests",
+    "meter_type": "counter",
+    "description": "Request count to BeerService API list endpoint"
+  },
+  {
+    "metric_name": "hikaricp_connections_timeout",
+    "meter_type": "counter",
+    "description": "Connection acquisition failures due to timeout"
+  },
+  {
+    "metric_name": "http_server_requests_seconds",
+    "meter_type": "histogram",
+    "description": "HTTP server request latency"
+  }
 ]
 ```
 
-### Command: `generate-and-query-metrics`
+### Command: `generate-query`
 
-Generate PromQL queries and query metrics from Prometheus, save to CSV files:
+Generate PromQL queries for a given metric name and problem description and intent description. Come up with an intent description that is suitable for the problem description and metric name and/or metadata. Pass the `meter_type` from search-metrics results to help generate accurate queries:
 
 ```bash
 cd ./script
-uv run orchestrate.py generate-and-query-metrics \
-    --metrics '["http_requests_total"]' \
+uv run orchestrate.py generate-query \
+    --problem-description "API errors and database issues" \
+    --intent-description "Query the 1-min rate of the metric beerservice_api_list_requests" \
+    --metric-name "beerservice_api_list_requests" \
     --namespace "default:beer-service" \
-    --time-range "1h" \
-    --output-dir /tmp/metrics
+    --service "beer-service" \
+    --meter-type "counter" \
+    --spring-micrometer-transform  # Optional: Include flag for Spring Micrometer related transformation of metric name
 ```
 
-**Output**: JSON with list of generated CSV files
+
+### Command: `query-metrics`
+
+Execute PromQL query for a given metric expression and save to CSV file. Come up with a problem alias that is suitable for the problem description:
+
+```bash
+cd ./script
+uv run orchestrate.py query-metrics \
+    --problem-alias "api-errors-and-database-issues" \
+    --metric-name "beerservice_api_list_requests" \
+    --metric-expression "beerservice_api_list_requests" \
+    --namespace "default:beer-service" \
+    --time-range "1h" \
+```
+
+**Output**: JSON with CSV file path
 
 ### Command: `analyze-anomalies`
 
@@ -114,30 +111,7 @@ Analyze CSV files for anomalies using IQR algorithm:
 ```bash
 cd ./script
 uv run orchestrate.py analyze-anomalies \
-    --input /tmp/metrics \
-    --output /tmp/analysis.json
+    --input "$HOME/tmp/${problem_alias}_${metric_name}.csv" \
+    --output "$HOME/tmp/${problem_alias}_${metric_name}_analysis.json"
 ```
-
-Or analyze a single CSV file:
-```bash
-uv run orchestrate.py analyze-anomalies \
-    --input /path/to/metric.csv \
-    --output /path/to/output.json
-```
-
 **Output**: JSON with anomaly analysis results
-
-### Command: `full-analysis`
-
-Run complete end-to-end metrics analysis (search + generate PromQL + query + analyze):
-
-```bash
-cd ./script
-uv run orchestrate.py full-analysis \
-    --problem-description "Beer Service List API returning 5xx errors" \
-    --namespace "default:beer-service" \
-    --time-range "1h" \
-    --max-metrics 5
-```
-
-**Output**: Full metrics analysis JSON (see format above)

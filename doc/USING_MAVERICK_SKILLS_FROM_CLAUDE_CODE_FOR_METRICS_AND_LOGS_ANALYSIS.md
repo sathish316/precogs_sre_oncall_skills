@@ -24,10 +24,6 @@ or
 
 ClaudeCode(CC)> install project skills from the directory /path/to/maverick_agentskills_examples/maverick_skills/metric_analyzer
 
-or 
-
-For skill development, consider Symlinks as indicated in Troubleshooting section
-
 3.2 Restart Claude code and check if the skill is installed
 
 ```bash
@@ -38,13 +34,16 @@ CC> what skills do you have?
 
 3.3 Invoke the skill
 
-> Use Metrics analyzer skill to find 5 relevant Prometheus metrics for the issue - "Beer Service List API is returning 5xx errors and Database connection errors"
+> Use Metrics analyzer skill to Analyze the issue - "Beer Service List API is failing with database connection errors"
 
-> Use Metrics analyzer skill to Generate PromQL and Execute query for finding 1-min rate of the metric beerservice_api_list_requests. Use Text2SQL namespace "default:beer-service"
+Breakdown:
+> Use Metrics analyzer skill to search for 5 relevant Prometheus metrics for the issue - "Beer Service List API is failing with database connection errors"
 
-> Use Metrics analyzer skill to Generate PromQL and Execute query for debugging using the metric hikaricp_connections_timeout. Use Text2SQL namespace "default:beer-service" 
+> Use Metrics analyzer skill to Generate PromQL to fetch one min rate for the metric "beerservice_api_list_requests" or "hikaricp_connections_timeout"
 
-> Use Metrics analyzer skill to analyze the issue - "Beer Service List API is returning 5xx errors"
+> Use Metrics analyzer skill to Query Prometheus using the generated query for metric "beerservice_api_list_requests" or "hikaricp_connections_timeout"
+
+> Use Metrics analyzer skill to analyze anomalies for the metrics queried for the metric "beerservice_api_list_requests" or "hikaricp_connections_timeout"
 
 3.4 Troubleshooting
 
@@ -100,7 +99,7 @@ CC> what skills do you have?
 # Troubleshooting
 
 1. Symlinks
-Symlink the skill instead of installing it to make sure claude code can edit the skill in one place
+Symlink the skill instead of installing it to make sure claude code can edit the skill in one place. This is a recommended practice if you're developing the skill.
 
 ```bash
 mkdir -p .claude/skills
@@ -129,7 +128,7 @@ go build -o loki-mcp-server ./cmd/server
 nohup ./loki-mcp-server > loki-mcp-server.log 2>&1 &
 ```
 
-3. Query execution returns 0 results
+3. Log Query execution returns 0 results
 
 3.1 Go to Loki console in Grafana and debug with generated query to find the issue.
 
@@ -137,8 +136,17 @@ nohup ./loki-mcp-server > loki-mcp-server.log 2>&1 &
 
 > Use Log analyzer skill to query logs for the query - "{service_name=\"beer-service\"} |~ \"(?i)error|exception\""
 
-# Appendix
+4. Search Relevant Metrics returns 0 results
 
-5. Splunk Log analyzer skill - TODO
+Check if Semantic enrichment is done correctly. Use [Chroma Explorer](https://www.chroma-explorer.com/) to check if Semantic store is populated correctly.
 
-6. E2E Oncall Companion skill - TODO
+5. Metrics Query generation returns Schema validation error
+
+Check if metrics are populated in Redis
+
+```bash
+redis-cli -p 6380
+>smembers "default:beer-service#metric_names"
+```
+
+If metrics are not populated, check if Semantic enrichment is done correctly.
