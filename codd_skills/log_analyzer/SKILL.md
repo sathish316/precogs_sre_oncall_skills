@@ -11,7 +11,7 @@ Steps to execute the log analysis workflow:
 
 1. Ask the user for a problem description to analyze if not provided
 
-2. Ask user for the Maverick Text2SQL namespace if not provided (required for LogQL query construction)
+2. Ask user for the Codd Text2SQL namespace if not provided (required for LogQL query construction)
 
 3. Ask the user for the service name if not provided (e.g., 'beer-service')
 
@@ -28,7 +28,7 @@ uv run orchestrate.py analyze-logs \
 ```
 
 The `analyze-logs` command will:
-1. Generate LogQL query using Maverick Text2SQL MCP to find errors/exceptions
+1. Generate LogQL query using Codd Text2SQL MCP to find errors/exceptions
 2. Execute LogQL query using Loki MCP
 3. Return the log entries that match the query
 

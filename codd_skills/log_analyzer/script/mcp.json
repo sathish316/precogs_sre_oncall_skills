@@ -1,17 +1,17 @@
 {
     "mcpServers": {
-        "maverick": {
+        "codd": {
             "command": "uv",
             "args": [
                 "run",
                 "--directory",
-                "/path/to/maverick_query_engine",
+                "/Users/sathish316/code/sideprojects/coddws/codd_query_engine",
                 "python",
                 "-m",
-                "maverick_mcp_server.server"
+                "codd_mcp_server.server"
             ],
             "env": {
-                "PYTHONPATH": "/path/to/maverick_query_engine"
+                "PYTHONPATH": "/Users/sathish316/code/sideprojects/coddws/codd_query_engine"
             }
         },
         "loki-mcp": {

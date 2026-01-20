@@ -25,11 +25,11 @@ app = typer.Typer(help="Metric Analyzer - Search, analyze, and query Prometheus 
 # =============================================================================
 
 async def search_metrics(query: str, namespace: str, limit: int, mcp_client: MCPClient) -> list:
-    """Search for relevant metrics using Maverick MCP."""
+    """Search for relevant metrics using Codd MCP."""
     problem_json = json.dumps({"description": query, "namespace": namespace})
 
     result_text = await mcp_client.call_tool(
-        "maverick_search_relevant_metrics",
+        "codd_search_relevant_metrics",
         problem_json=problem_json,
         limit=limit
     )
@@ -50,7 +50,7 @@ async def search_metrics(query: str, namespace: str, limit: int, mcp_client: MCP
 
 async def generate_promql(metric_name: str, namespace: str, service: str, intent_description: str, mcp_client: MCPClient,
                           meter_type: str = None, spring_micrometer_transform: bool = False) -> str:
-    """Generate PromQL query for a metric using Maverick MCP."""
+    """Generate PromQL query for a metric using Codd MCP."""
     intent = {
         "namespace": namespace,
         "metric_name": metric_name,
@@ -64,7 +64,7 @@ async def generate_promql(metric_name: str, namespace: str, service: str, intent
         intent["meter_type"] = meter_type
 
     result_text = await mcp_client.call_tool(
-        "maverick_construct_promql_query",
+        "codd_construct_promql_query",
         intent=intent
     )
 

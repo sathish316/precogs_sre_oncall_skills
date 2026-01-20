@@ -9,7 +9,7 @@ This skill allows the user to analyze metrics from Prometheus and other metrics 
 
 Steps to execute the metric analysis workflow:
 
-1. Ask user for the Maverick Text2SQL namespace if not provided (required for PromQL query construction)
+1. Ask user for the Codd Text2SQL namespace if not provided (required for PromQL query construction)
 
 2. Ask the user for a problem description to analyze if not provided
 
@@ -24,7 +24,7 @@ Steps to execute the metric analysis workflow:
 ## Metric Analysis Workflow
 
 The Metric Analysis workflow for each metric should:
-1. Generate PromQL query using the command `generate-query`, which internally uses Maverick Text2SQL MCP
+1. Generate PromQL query using the command `generate-query`, which internally uses Codd Text2SQL MCP
 2. Execute PromQL query using the command `query-metrics`, which internally uses Prometheus MCP and Store results in CSV format with filename in the format "$HOME/tmp/${problem_alias}_${metric_name}.csv" and contents in the format: timestamp,value
 4. Analyze each metric CSV for anomalies using the command `analyze-anomalies`
 5. Save analysis results to a file in the format "$HOME/tmp/${problem_alias}_${metric_name}_analysis.csv"

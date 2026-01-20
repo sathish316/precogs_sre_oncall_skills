@@ -18,7 +18,7 @@ class MCPClient:
         await client.init()
         result = await client.call_tool("search_metrics", query="...", namespace="...")
         # Or with server prefix:
-        result = await client.call_tool("maverick:search_metrics", query="...", namespace="...")
+        result = await client.call_tool("codd:search_metrics", query="...", namespace="...")
     """
 
     def __init__(self, config_path: Path | None = None):
@@ -44,51 +44,13 @@ class MCPClient:
 
         return self
 
-    def list_tools(self) -> list[str]:
-        """Return list of available tool names."""
-        return [tool.name for tool in self.tools]
-
-    def print_tools(self) -> None:
-        """Print all available tools with descriptions."""
-        print(f"Found {len(self.tools)} tools:\n")
-        for tool in self.tools:
-            print(f"  - {tool.name}")
-            if hasattr(tool, 'description') and tool.description:
-                desc = tool.description[:80] + "..." if len(tool.description) > 80 else tool.description
-                print(f"    {desc}")
-            print()
-
-    def get_tool_details(self, tool_name: str) -> dict | None:
-        """Get detailed information about a specific tool including its input schema."""
-        for tool in self.tools:
-            if tool.name == tool_name:
-                details = {
-                    "name": tool.name,
-                    "description": getattr(tool, 'description', None),
-                    "inputSchema": getattr(tool, 'inputSchema', None),
-                }
-                return details
-        return None
-
-    def print_tool_details(self, tool_name: str) -> None:
-        """Print detailed information about a specific tool."""
-        details = self.get_tool_details(tool_name)
-        if not details:
-            print(f"Tool '{tool_name}' not found")
-            return
-
-        print(f"Tool: {details['name']}")
-        print(f"\nDescription:\n  {details['description']}")
-        print(f"\nInput Schema:")
-        print(json.dumps(details['inputSchema'], indent=2))
-
     async def call_tool(self, tool_name: str, **kwargs) -> str:
         """
         Call a tool by name.
 
         Args:
             tool_name: Tool name (e.g., "search_metrics") or with server prefix
-                       (e.g., "maverick:search_metrics")
+                       (e.g., "codd:search_metrics")
             **kwargs: Tool arguments
 
         Returns:

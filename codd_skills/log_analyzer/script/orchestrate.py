@@ -27,7 +27,7 @@ DEFAULT_LOG_LIMIT = 20
 async def generate_logql_query(
     problem_description: str, namespace: str, service: str, mcp_client: MCPClient = None
 ) -> str:
-    """Generate LogQL query using Maverick Text2SQL MCP"""
+    """Generate LogQL query using Codd Text2SQL MCP"""
 
     print(f"Generating LogQL query for: {problem_description}", file=sys.stderr)
 
@@ -50,9 +50,9 @@ async def generate_logql_query(
             "limit": DEFAULT_LOG_LIMIT,
         })
 
-        # Call Maverick Text2SQL MCP to generate LogQL query
+        # Call Codd Text2SQL MCP to generate LogQL query
         result = await mcp_client.call_tool(
-            "maverick_construct_logql_query",
+            "codd_construct_logql_query",
             log_query_intent=log_query_intent,
         )
 
@@ -178,7 +178,7 @@ def generate_logql_cmd(
     namespace: Annotated[
         str,
         typer.Option(
-            "--namespace", "-n", help="Maverick Text2SQL namespace (e.g., 'default:beer-service')"
+            "--namespace", "-n", help="Codd Text2SQL namespace (e.g., 'default:beer-service')"
         ),
     ],
     service: Annotated[
@@ -188,7 +188,7 @@ def generate_logql_cmd(
         ),
     ],
 ):
-    """Generate LogQL query using Maverick MCP"""
+    """Generate LogQL query using Codd MCP"""
 
     async def _generate():
         client = MCPClient()
@@ -247,7 +247,7 @@ def run_analyze_logs(
     namespace: Annotated[
         str,
         typer.Option(
-            "--namespace", "-n", help="Maverick Text2SQL namespace (e.g., 'default:beer-service')"
+            "--namespace", "-n", help="Codd Text2SQL namespace (e.g., 'default:beer-service')"
         ),
     ],
     service: Annotated[

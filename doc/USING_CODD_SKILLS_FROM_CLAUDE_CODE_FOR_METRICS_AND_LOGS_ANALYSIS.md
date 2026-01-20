@@ -1,14 +1,14 @@
-## Steps to use Maverick Text2SQL Engine from Claude Code for Metrics/Logs analysis
+## Steps to use Codd Text2SQL Engine as Skills from Claude Code for Metrics/Logs analysis
 
-1. Follow the steps in [Maverick Query Engine README](https://github.com/sathish316/maverick_query_engine) to install and setup Maverick MCP server
+1. Follow the steps in [Codd Query Engine README](https://github.com/sathish316/codd_query_engine) to install and setup Codd MCP server
 
-2. Semantic enrichment: Maverick Text2SQL Semantic layer requires metadata discovery step to translate Text queries to Semantic Intent to SQL. Ensure Semantic enrichment of metadata is done by following the steps in Maverick README for Semantic Enrichment
+2. Semantic enrichment: Codd Text2SQL Semantic layer requires metadata discovery step to translate Text queries to Semantic Intent to SQL. Ensure Semantic enrichment of metadata is done by following the steps in Codd README for Semantic Enrichment
 
 ```bash
 
-cd maverick_query_engine
+cd codd_query_engine
 
-uv run -m maverick_jobs.metrics_semantic_indexer_main --namespace "default:beer-service" --promql-url "http://localhost:9090" --redis-host "localhost" --redis-port 6380 --chromadb-host "localhost" --chromadb-port 8000 --batch-size 10 --limit 400 --skip-if-present --exclude-pattern "^(go|prometheus)"
+uv run -m codd_jobs.metrics_semantic_indexer_main --namespace "default:beer-service" --promql-url "http://localhost:9090" --redis-host "localhost" --redis-port 6380 --chromadb-host "localhost" --chromadb-port 8000 --batch-size 10 --limit 400 --skip-if-present --exclude-pattern "^(go|prometheus)"
 ```
 
 3. Install Metrics Analyzer skill in Claude code to Analyze Metrics
@@ -17,12 +17,12 @@ uv run -m maverick_jobs.metrics_semantic_indexer_main --namespace "default:beer-
 
 ```bash
 mkdir -p .claude/skills
-cp -r /path/to/maverick_agentskills_examples/maverick_skills/metric_analyzer .claude/skills
+cp -r /path/to/codd_skills_examples/codd_skills/metric_analyzer .claude/skills
 ```
 
 or
 
-ClaudeCode(CC)> install project skills from the directory /path/to/maverick_agentskills_examples/maverick_skills/metric_analyzer
+ClaudeCode(CC)> install project skills from the directory /path/to/codd_skills_examples/codd_skills/metric_analyzer
 
 3.2 Restart Claude code and check if the skill is installed
 
@@ -71,12 +71,12 @@ kill -9 <pid>
 
 ```bash
 mkdir -p .claude/skills
-cp -r /path/to/maverick_agentskills_examples/maverick_skills/log_analyzer .claude/skills
+cp -r /path/to/codd_skills_examples/codd_skills/log_analyzer .claude/skills
 ```
 
 or
 
-ClaudeCode(CC)> install project skills from the directory /path/to/maverick_agentskills_examples/maverick_skills/log_analyzer
+ClaudeCode(CC)> install project skills from the directory /path/to/codd_skills_examples/codd_skills/log_analyzer
 
 or
 
@@ -103,8 +103,8 @@ Symlink the skill instead of installing it to make sure claude code can edit the
 
 ```bash
 mkdir -p .claude/skills
-ln -s /path/to/maverick_skills_examples/maverick_skills/metric_analyzer .claude/skills/metric_analyzer
-ln -s /path/to/maverick_skills_examples/maverick_skills/log_analyzer .claude/skills/log_analyzer
+ln -s /path/to/codd_skills_examples/codd_skills/metric_analyzer .claude/skills/metric_analyzer
+ln -s /path/to/codd_skills_examples/codd_skills/log_analyzer .claude/skills/log_analyzer
 ```
 
 2. Loki MCP server not available
@@ -115,7 +115,7 @@ Build and start Loki MCP HTTP server.
 ```bash
 # clone from submodule
 git submodule init && git submodule update
-cd /path/to/maverick_agentskills_examples/mcp/loki-mcp
+cd /path/to/codd_skills_examples/mcp/loki-mcp
 
 # clone in a fresh dir
 git clone https://github.com/grafana/loki-mcp.git

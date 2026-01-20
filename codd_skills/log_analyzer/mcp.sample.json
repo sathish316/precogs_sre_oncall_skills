@@ -1,21 +1,21 @@
 {
     "mcpServers": {
-        "maverick": {
+        "codd": {
             "command": "uv",
             "args": [
                 "run",
                 "--directory",
-                "/path/to/maverick_query_engine",
+                "/path/to/codd_query_engine",
                 "python",
                 "-m",
-                "maverick_mcp_server.server"
+                "codd_mcp_server.server"
             ],
             "env": {
-                "PYTHONPATH": "/path/to/maverick_query_engine"
+                "PYTHONPATH": "/path/to/codd_query_engine"
             }
         },
         "lokiserver": {
-            "command": "/path/to/maverick_agentskills_examples/mcp/loki-mcp/loki-mcp-server",
+            "command": "/path/to/codd_skills_examples/mcp/loki-mcp/loki-mcp-server",
             "args": [],
             "env": {
                 "LOKI_URL": "http://localhost:3100"
@@ -26,7 +26,7 @@
             "args": [
                 "run",
                 "--directory",
-                "/path/to/maverick_agentskills_examples/mcp/splunk-mcp",
+                "/path/to/codd_skills_examples/mcp/splunk-mcp",
                 "python",
                 "splunk_mcp.py",
                 "stdio"
