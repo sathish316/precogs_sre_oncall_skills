@@ -4,18 +4,16 @@
 
 This is a collection of SRE and Oncall skills that can be installed and used from Claude Code, Codex, Cursor and any system that supports AgentSkills (https://agentskills.io/home).
 
-It was originally a companion repo for [Codd Text2SQL Engine](https://github.com/sathish316/codd_query_engine), which optimized the access pattern of Metrics and Logs systems by adding a Semantic layer and Text2SQL layer, to make querying relevant telemetry data and generate accurate queries easier for AI agents. The original skills supported were: `metrics_analyzer` and `log_analyzer`.
+It initially started as a companion repo for [Codd Text2SQL Engine](https://github.com/sathish316/codd_query_engine) for generating SQL, Metrics, Logs queries. It added a Semantic layer and Text2SQL layer to make querying relevant Tables/Metrics/Logs and generate accurate SQL/Metrics/Logs queries easier for AI agents. The initial skills supported are: `metrics_analyzer` and `log_analyzer`.
 
-PreCogs is an extension with more SRE and Oncall skills for:
-1. Alert enrichment and understanding
-2. Incident enrichment and understanding
-3. E2E Oncall companion workflow
-4. E2E SRE companion workflow
-5. Metrics analysis (Prometheus and more to come)
-6. Log analysis (Loki, Splunk and more to come)
-7. Metrics anomaly detection
+PreCogs has SRE/Oncall specific skills that use Codd Text2SQL along with other MCPs/Tools for:
+1. Alert/Incident enrichment and understanding
+2. E2E SRE/Oncall companion workflow
+3. Metrics analysis (Prometheus and more to come)
+4. Log analysis (Loki, Splunk and more to come)
+5. Metrics anomaly detection
 
-It is a Skills based framework for adding more intelligence layers in the future (Correlation, Causation etc) and customizing them as per your own environment needs.
+It is a Skills based framework for adding more intelligence layers in the future for SRE/Oncall workflows and customizing them as per your own environment needs.
 
 The name [PreCogs](https://minorityreport.fandom.com/wiki/Precogs) is inspired by the PreCrime team in the movie [Minority Report](https://en.wikipedia.org/wiki/Minority_Report_(film))
 
