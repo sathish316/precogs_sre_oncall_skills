@@ -1,11 +1,11 @@
 ---
 name: SRE Problem Investigator
-description: Analyze oncall and SRE problems like Alerts and Incidents to perform Root-Cause Analysis using Metrics, Logs, Traces etc.
+description: Investigate and Analyze oncall and SRE problems like Alerts and Incidents to find Root-Cause using Metrics, Logs, Traces etc.
 ---
 
 # SRE Problem Investigator
 
-A comprehensive skill for conducting systematic root-cause analysis of alerts and incidents using metrics, logs, and structured reasoning.
+A comprehensive skill for conducting investigations to find root-cause of alerts and incidents using metrics, logs, and structured reasoning.
 
 ## Overview
 
