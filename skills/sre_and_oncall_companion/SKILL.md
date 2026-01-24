@@ -30,7 +30,7 @@ This skill guides you through a methodical investigation process to identify the
         ▼
 ┌─────────────────┐     ┌─────────────────┐
 │  6. Analyze     │────▶│  7. Root Cause  │
-│     Logs        │     │     Analysis    │
+│     Logs        │     │                 │
 └─────────────────┘     └─────────────────┘
 ```
 
