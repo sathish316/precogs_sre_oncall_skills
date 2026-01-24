@@ -15,7 +15,7 @@ PreCogs has SRE/Oncall specific skills that use Codd Text2SQL along with other M
 
 It is a Skills based framework for adding more intelligence layers in the future for SRE/Oncall workflows and customizing them as per your own environment needs.
 
-The name [PreCogs](https://minorityreport.fandom.com/wiki/Precogs) is inspired by the PreCrime team in the movie [Minority Report](https://en.wikipedia.org/wiki/Minority_Report_(film))
+The name [PreCogs](https://minorityreport.fandom.com/wiki/Precogs) is inspired by the sci-fi movie [Minority Report](https://en.wikipedia.org/wiki/Minority_Report_(film)), where PreCogs foresee future crimes and PreCrime stops future crimes.
 
 ## What is AgentSkills
 
