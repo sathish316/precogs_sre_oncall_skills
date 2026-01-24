@@ -1,10 +1,23 @@
-# Codd AgentSkills Examples
+# PreCogs SRE and Oncall Skills
 
 ## Overview
 
-This is a companion repo for [Codd Text2SQL Engine](https://github.com/sathish316/codd_query_engine) with usage examples as [MCP server](https://modelcontextprotocol.io/docs/getting-started/intro) or [AgentSkills](https://agentskills.io/home)
+This is a collection of SRE and Oncall skills that can be installed and used from Claude Code, Codex, Cursor and any system that supports AgentSkills (https://agentskills.io/home).
 
-Codd is a Text2SQL Engine that can be used by AI Coding Agents (Claude Code, Codex, Cursor) to query Databases (MySQL, Postgres, Neo4j etc) and Observability systems (Prometheus, Loki, Splunk etc)
+It was originally a companion repo for [Codd Text2SQL Engine](https://github.com/sathish316/codd_query_engine), which optimized the access pattern of Metrics and Logs systems by adding a Semantic layer and Text2SQL layer, to make querying relevant telemetry data and generate accurate queries easier for AI agents. The original skills supported were: `metrics_analyzer` and `log_analyzer`.
+
+PreCogs is an extension with more SRE and Oncall skills for:
+1. Alert enrichment and understanding
+2. Incident enrichment and understanding
+3. E2E Oncall companion workflow
+4. E2E SRE companion workflow
+5. Metrics analysis (Prometheus and more to come)
+6. Log analysis (Loki, Splunk and more to come)
+7. Metrics anomaly detection
+
+It is a Skills based framework for adding more intelligence layers in the future (Correlation, Causation etc) and customizing them as per your own environment needs.
+
+The name [PreCogs](https://minorityreport.fandom.com/wiki/Precogs) is inspired by the PreCrime team in the movie [Minority Report](https://en.wikipedia.org/wiki/Minority_Report_(film))
 
 ## What is AgentSkills
 
@@ -14,11 +27,11 @@ AgentSkills is a [portable standard for AI Agent skills](https://www.anthropic.c
 
 <img src="codd_agentskills_architecture.drawio.png" alt="Codd AgentSkills Architecture">
 
-## AgentSkills Usage Examples
+## PreCogs Skills Usage Examples
 
-### Using Codd AgentSkills from ClaudeCode
+### Using PreCogs Skills from ClaudeCode
 
-Follow the steps in [Using Codd Skills from Claude Code for Metrics/Logs analysis](doc/USING_CODD_SKILLS_FROM_CLAUDE_CODE_FOR_METRICS_AND_LOGS_ANALYSIS.md) to use Codd Text2SQL Engine as a Skill from Claude Code
+Follow the steps in [Using Skills from Claude Code for Metrics/Logs analysis](doc/USING_SKILLS_FROM_CLAUDE_CODE_FOR_METRICS_AND_LOGS_ANALYSIS.md) to use Codd Text2SQL Engine as a Skill from Claude Code
 
 LogAnalyzer skill demo - https://youtu.be/T9wKbCRUHMI
 
@@ -36,78 +49,44 @@ MetricAnalyzer skill demo - https://youtu.be/U9SqFeNSITk
   </a>
 </p>
 
-### Using Codd AgentSkills from Codex
+### Using PreCogs Skills from Codex
 
-The steps for Codex are similar to Claude Code, except they are stored in `.codex/skills` directory. Refer to https://developers.openai.com/codex/skills/ for more details for Codex Skills.
+The steps for using PreCogs skills from Codex are similar to Claude Code, except they are stored in `.codex/skills` directory. Refer to https://developers.openai.com/codex/skills/ for more details for Codex Skills.
 
-## MCP Usage Examples
+### Using PreCogs Skills from Cursor
 
-Follow the steps in Codd Query Engine README to install and setup the MCP server.
+The steps for using PreCogs skills from Cursor are similar to Claude Code, except they are stored in `.cursor/skills` directory. Refer to https://cursor.com/docs/context/skills for more details for Cursor Skills.
 
-Follow the steps in [Using Codd MCP for Metrics/Logs analysis](doc/USING_CODD_MCP_FROM_CURSOR_FOR_METRICS_AND_LOGS_ANALYSIS.md) to use Codd Text2SQL Engine as a MCP server from supported tools.
+## PreCogs Prompt Examples
 
-### Using Codd MCP from Cursor
+### E2E Analysis prompts
 
-Add the following to mcp.json of Cursor
+1. Use PreCogs SRE companion skill to investigate the incident - "Beer Service Get API is failing"
+2. Use PreCogs Oncall companion skill to investigate the incident - "Beer Service List API is failing"
 
-```json
-{
-    "mcpServers": {
-        "codd": {
-            "command": "uv",
-            "args": [
-                "run",
-                "--directory",
-                "/path/to/codd_query_engine",
-                "python",
-                "-m",
-                "codd_mcp_server.server"
-            ],
-            "env": {
-                "PYTHONPATH": "/path/to/codd_query_engine"
-            }
-        }
-    }
-}
-```
+### Metrics Analysis prompts
 
-### Using Codd MCP from Claude Code
+1. Use Metrics analyzer skill to Analyze the issue - "Beer Service List API is failing with database connection errors"
+2. Use Metrics analyzer skill to search for 5 relevant Prometheus metrics for the issue - "Beer Service List API is failing with database connection errors"
+3. Use Metrics analyzer skill to Generate PromQL to fetch one min rate for the metric "beerservice_api_list_requests" or "hikaricp_connections_timeout"
+4. Use Metrics analyzer skill to Query Prometheus using the generated query for metric "beerservice_api_list_requests" or "hikaricp_connections_timeout"
+5. Use Metrics analyzer skill to analyze anomalies for the metrics queried for the metric "beerservice_api_list_requests" or "hikaricp_connections_timeout"
 
-Add the following to .mcp.json of Claude Code
+### Logs Analysis prompts
 
-```json
-{
-    "mcpServers": {
-        "codd": {
-            "command": "uv",
-            "args": [
-                "run",
-                "--directory",
-                "/path/to/codd_query_engine",
-                "python",
-                "-m",
-                "codd_mcp_server.server"
-            ],
-            "env": {
-                "PYTHONPATH": "/path/to/codd_query_engine"
-            }
-        }
-    }
-}
-```
+1. Use Log analyzer skill to Generate LogQL query for the issue - "Beer Service Get API is failing"
+2. Use Log analyzer skill to analyze the issue - "Beer Service Get API is failing"
 
-### Queries using Codd Text2SQL MCP
+### Other useful prompts
 
 1. Find metric names related to the following issue - ProfileService Get API is unresponsive with database connection errors
 2. Generate PromQL query to get HTTP 5xx one min rate for ProfileService GetProfilePhotos List API
 3. Generate LogQL query to check for database connection errors
 4. Generate Splunk query to check for authentication errors
-5. Generate MySQL query to find Top 10 most sold items from last week's orders
-6. Generate Neo4j Cypher query to find co-actors of Tom Hanks's co-actors in movies database
 
 ## Evals
 
-[TODO] Codd AgentSkills examples contains Evals for comparing the effectiveness of Codd Text2SQL Engine for different real-world query analysis usecases. Eval suite for simulated faults is currently powered by this test service - https://github.com/sathish316/beer-service-sandbox
+[TODO] PreCogs Skills will soon contain Evals based on OpenTelemetry sandbox and simulated faults for comparing the effectiveness of PreCogs Skills for different real-world SRE/Oncall analysis usecases
 
 ## Links
 Discord - https://discord.gg/waPeb9AvR
