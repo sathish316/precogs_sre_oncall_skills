@@ -31,7 +31,7 @@ AgentSkills is a [portable standard for AI Agent skills](https://www.anthropic.c
 
 ### Using PreCogs Skills from ClaudeCode
 
-Follow the steps in [Using Skills from Claude Code for Metrics/Logs analysis](doc/USING_SKILLS_FROM_CLAUDE_CODE_FOR_METRICS_AND_LOGS_ANALYSIS.md) to use Codd Text2SQL Engine as a Skill from Claude Code
+Follow the steps in [Using Skills from Claude Code for Metrics/Logs analysis](doc/USING_SKILLS_FROM_CLAUDE_CODE_FOR_METRICS_AND_LOGS_ANALYSIS.md) to use SRE/Oncall skills, Metrics analyzer, Log analyzer, Codd Text2SQL Engine as Skills from Claude Code
 
 LogAnalyzer skill demo - https://youtu.be/T9wKbCRUHMI
 
