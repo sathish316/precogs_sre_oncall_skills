@@ -1,4 +1,9 @@
-maverick_skills/log_analyzer/mcp.json
-maverick_skills/metric_analyzer/mcp.json
+codd_skills/log_analyzer/mcp.json
+codd_skills/metric_analyzer/mcp.json
 .claude/skills/metrics_analyzer
 list_tools.py
+__pycache__
+uv.lock
+.claude/skills
+.codex/skills
+POST.md

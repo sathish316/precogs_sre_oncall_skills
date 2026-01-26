@@ -1,0 +1,21 @@
+{
+    "mcpServers": {
+        "codd": {
+            "command": "uv",
+            "args": [
+                "run",
+                "--directory",
+                "/Users/sathish316/code/sideprojects/coddws/codd_query_engine",
+                "python",
+                "-m",
+                "codd_mcp_server.server"
+            ],
+            "env": {
+                "PYTHONPATH": "/Users/sathish316/code/sideprojects/coddws/codd_query_engine"
+            }
+        },
+        "loki-mcp": {
+            "url": "http://localhost:8080/sse"
+        }
+    }
+}
