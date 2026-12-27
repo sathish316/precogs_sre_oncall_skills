@@ -25,3 +25,18 @@
 [submodule "sandbox/beer-service-sandbox"]
 	path = sandbox/beer-service-sandbox
 	url = git@github.com:sathish316/beer-service-sandbox.git
+[submodule ".agents/skills-repos/pstack-claude"]
+	path = .agents/skills-repos/pstack-claude
+	url = https://github.com/michael-denyer/pstack-claude.git
+	shallow = true
+	update = none
+[submodule ".agents/skills-repos/sathish316-skills"]
+	path = .agents/skills-repos/sathish316-skills
+	url = https://github.com/sathish316/skills.git
+	shallow = true
+	update = none
+[submodule ".agents/skills-repos/ponytail"]
+	path = .agents/skills-repos/ponytail
+	url = https://github.com/DietrichGebert/ponytail.git
+	shallow = true
+	update = none
